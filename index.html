@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CAPI Credenciales</title>
+    <style>
+        :root {
+            --paper: #fffaf1;
+            --ink: #1f2430;
+            --muted: #5f6472;
+            --accent: #1d7f73;
+            --accent-soft: #dbf2ef;
+            --danger: #8f3d24;
+            --line: #ded8ca;
+            --shadow: 0 14px 40px rgba(34, 48, 60, 0.12);
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: "Trebuchet MS", "Lucida Sans Unicode", "Segoe UI", sans-serif;
+            color: var(--ink);
+            background:
+                radial-gradient(circle at 20% 14%, #ffecd8 0%, transparent 32%),
+                radial-gradient(circle at 88% 10%, #cdece8 0%, transparent 28%),
+                linear-gradient(140deg, #f5f0e4, #ece8df 40%, #eef3ee 100%);
+            min-height: 100vh;
+            padding: 22px;
+        }
+
+        .wrap {
+            max-width: 860px;
+            margin: 0 auto;
+            display: grid;
+            gap: 14px;
+        }
+
+        .hero,
+        .card {
+            background: var(--paper);
+            border: 1px solid var(--line);
+            border-radius: 18px;
+            box-shadow: var(--shadow);
+        }
+
+        .hero {
+            padding: 16px 18px;
+            display: flex;
+            justify-content: space-between;
+            gap: 10px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .hero h1 {
+            margin: 0;
+            font-size: clamp(1.1rem, 2vw, 1.6rem);
+        }
+
+        .hero p {
+            margin: 4px 0 0;
+            color: var(--muted);
+            font-size: 0.92rem;
+        }
+
+        .status {
+            border-radius: 999px;
+            background: var(--accent-soft);
+            color: #0f5c53;
+            border: 1px solid #bde3dd;
+            padding: 8px 12px;
+            font-size: 0.84rem;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        .card {
+            padding: 16px;
+        }
+
+        .card h2 {
+            margin: 0 0 10px;
+            font-size: 1rem;
+            text-transform: uppercase;
+            letter-spacing: 0.03em;
+            color: #3d4350;
+        }
+
+        .form {
+            display: grid;
+            gap: 10px;
+        }
+
+        label {
+            display: grid;
+            gap: 4px;
+            font-size: 0.86rem;
+            color: #444a57;
+            font-weight: 700;
+        }
+
+        input {
+            border: 1px solid #c8c1b1;
+            border-radius: 10px;
+            background: #fffdf8;
+            padding: 10px 11px;
+            font-size: 0.93rem;
+            color: var(--ink);
+        }
+
+        input:focus {
+            outline: 2px solid #8bcfc5;
+            border-color: #60aca1;
+        }
+
+        .actions {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-top: 2px;
+        }
+
+        button {
+            border: 1px solid #155f56;
+            border-radius: 10px;
+            background: var(--accent);
+            color: #fff;
+            font-weight: 700;
+            font-size: 0.9rem;
+            padding: 10px 12px;
+            cursor: pointer;
+        }
+
+        button.ghost {
+            background: #fff;
+            border-color: #acb5b8;
+            color: #32404a;
+        }
+
+        button.warn {
+            background: var(--danger);
+            border-color: #6f2f1a;
+        }
+
+        .profiles {
+            display: grid;
+            gap: 8px;
+            margin-top: 12px;
+        }
+
+        .profile-item {
+            border: 1px dashed #c8d8d5;
+            border-radius: 10px;
+            padding: 10px;
+            background: #f9fffe;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .profile-title {
+            font-size: 0.92rem;
+            font-weight: 800;
+        }
+
+        .profile-meta {
+            color: #66707f;
+            font-size: 0.8rem;
+        }
+
+        .note {
+            margin-top: 10px;
+            color: #5f6472;
+            font-size: 0.84rem;
+        }
+
+        @media (max-width: 620px) {
+            body {
+                padding: 12px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <main class="wrap">
+        <section class="hero">
+            <div>
+                <h1>CAPI: Credenciales por Pixel</h1>
+                <p>Este panel guarda solo nombre, pixel y access token.</p>
+            </div>
+            <div class="status" id="healthBadge">Verificando servidor...</div>
+        </section>
+
+        <section class="card">
+            <h2>Perfiles</h2>
+
+            <form class="form" id="profileForm">
+                <input type="hidden" id="profileId">
+
+                <label>Nombre
+                    <input id="profileName" placeholder="Ej: Pixel Fortu" required>
+                </label>
+
+                <label>Pixel ID
+                    <input id="profilePixel" placeholder="1026626180262966" required>
+                </label>
+
+                <label>Access Token
+                    <input id="profileToken" placeholder="EAAB..." required>
+                </label>
+
+                <div class="actions">
+                    <button type="submit">Guardar</button>
+                    <button type="button" class="ghost" id="newProfileBtn">Nuevo</button>
+                </div>
+            </form>
+
+            <div class="profiles" id="profilesList"></div>
+            <div class="note">Luego el backend usa estas credenciales para enviar eventos cuando lleguen desde webhook.</div>
+        </section>
+    </main>
+
+    <script>
+        const state = { profiles: [] };
+        const API_BASE = (window.localStorage.getItem('capi_api_base')
+            || window.CAPI_API_BASE
+            || 'https://accountant-services.co.uk/webhook-capi').replace(/\/$/, '');
+
+        const healthBadge = document.getElementById('healthBadge');
+        const profileForm = document.getElementById('profileForm');
+        const profilesList = document.getElementById('profilesList');
+
+        async function api(url, options = {}) {
+            const res = await fetch(`${API_BASE}${url}`, {
+                headers: { 'Content-Type': 'application/json' },
+                ...options
+            });
+
+            const data = await res.json().catch(() => ({}));
+            if (!res.ok || data.ok === false) {
+                throw new Error(data.message || `Error ${res.status}`);
+            }
+            return data;
+        }
+
+        function resetProfileForm() {
+            document.getElementById('profileId').value = '';
+            document.getElementById('profileName').value = '';
+            document.getElementById('profilePixel').value = '';
+            document.getElementById('profileToken').value = '';
+        }
+
+        function renderProfiles() {
+            profilesList.innerHTML = '';
+
+            if (state.profiles.length === 0) {
+                profilesList.innerHTML = '<div class="profile-item"><div class="profile-title">No hay perfiles cargados</div></div>';
+                return;
+            }
+
+            state.profiles.forEach(profile => {
+                const wrap = document.createElement('div');
+                wrap.className = 'profile-item';
+
+                const details = document.createElement('div');
+                details.innerHTML = `
+                    <div class="profile-title">${profile.nombre}</div>
+                    <div class="profile-meta">Pixel: ${profile.pixelId}</div>
+                `;
+
+                const controls = document.createElement('div');
+                controls.style.display = 'flex';
+                controls.style.gap = '6px';
+
+                const editBtn = document.createElement('button');
+                editBtn.type = 'button';
+                editBtn.className = 'ghost';
+                editBtn.textContent = 'Editar';
+                editBtn.onclick = () => {
+                    document.getElementById('profileId').value = profile.id;
+                    document.getElementById('profileName').value = profile.nombre || '';
+                    document.getElementById('profilePixel').value = profile.pixelId || '';
+                    document.getElementById('profileToken').value = profile.accessToken || '';
+                };
+
+                const delBtn = document.createElement('button');
+                delBtn.type = 'button';
+                delBtn.className = 'warn';
+                delBtn.textContent = 'Borrar';
+                delBtn.onclick = async () => {
+                    if (!confirm(`Eliminar perfil "${profile.nombre}"?`)) return;
+                    try {
+                        await api(`/api/profiles/${profile.id}`, { method: 'DELETE' });
+                        await loadProfiles();
+                    } catch (err) {
+                        alert(err.message);
+                    }
+                };
+
+                controls.appendChild(editBtn);
+                controls.appendChild(delBtn);
+                wrap.appendChild(details);
+                wrap.appendChild(controls);
+                profilesList.appendChild(wrap);
+            });
+        }
+
+        async function loadProfiles() {
+            const data = await api('/api/profiles');
+            state.profiles = Array.isArray(data.profiles) ? data.profiles : [];
+            renderProfiles();
+        }
+
+        async function checkHealth() {
+            try {
+                await api('/api/health');
+                healthBadge.textContent = 'Servidor conectado';
+            } catch {
+                healthBadge.textContent = 'Servidor no disponible';
+            }
+        }
+
+        profileForm.addEventListener('submit', async (event) => {
+            event.preventDefault();
+            const payload = {
+                id: document.getElementById('profileId').value || undefined,
+                nombre: document.getElementById('profileName').value,
+                pixelId: document.getElementById('profilePixel').value,
+                accessToken: document.getElementById('profileToken').value
+            };
+
+            try {
+                await api('/api/profiles', {
+                    method: 'POST',
+                    body: JSON.stringify(payload)
+                });
+                resetProfileForm();
+                await loadProfiles();
+            } catch (err) {
+                alert(err.message);
+            }
+        });
+
+        document.getElementById('newProfileBtn').addEventListener('click', resetProfileForm);
+
+        (async function init() {
+            await checkHealth();
+            await loadProfiles();
+        })();
+    </script>
+</body>
+</html>
